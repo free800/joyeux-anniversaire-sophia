@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Une lettre privée ✦</title>
+  <meta name="description" content="Un message privé et scellé." />
+  <meta property="og:title" content="Une lettre privée ✦" />
+  <meta property="og:description" content="Entrez le code secret pour ouvrir ce message." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Background Piano Recording -->
+  <audio id="bg-music" src="assets/clair-de-lune.mp3" preload="none" loop></audio>
+
+  <!-- Subtle ambient canvas -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- Reading progress bar -->
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+
+  <!-- Floating controls (visible after unlocking) -->
+  <div class="floating-controls" id="floating-controls" aria-hidden="true">
+    <button type="button" class="control-pill" id="music-toggle" aria-label="Activer ou mettre en pause la musique" title="Musique">
+      <span class="control-icon music-bars" id="music-icon" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <span class="control-label" id="music-label">Clair de Lune</span>
+    </button>
+    <button type="button" class="control-pill" id="theme-toggle" aria-label="Basculer le mode bougie" title="Mode Bougie">
+      <span class="control-icon" id="theme-icon">🕯️</span>
+      <span class="control-label" id="theme-label">Mode Bougie</span>
+    </button>
+  </div>
+
+  <!-- Opening Sealed Envelope (Private Passcode Gate) -->
+  <section class="cover-screen" id="cover-screen" aria-label="Enveloppe privée scellée">
+    <div class="cover-frame">
+      <div class="cover-ornament top-ornament" aria-hidden="true">✦ &nbsp; Message Privé &nbsp; ✦</div>
+
+      <div class="envelope-card" id="envelope-card">
+        <div class="envelope-flap" aria-hidden="true"></div>
+        <div class="envelope-content">
+          <p class="envelope-kicker">Accès confidentiel</p>
+          <h1 class="envelope-recipient">Une lettre scellée t'attend</h1>
+          <p class="envelope-subtitle">Réservée à sa destinataire</p>
+
+          <form class="unlock-form" id="unlock-form" autocomplete="off">
+            <label for="passcode-input" class="sr-only">Code secret</label>
+            <input
+              type="password"
+              id="passcode-input"
+              class="passcode-input"
+              inputmode="numeric"
+              maxlength="12"
+              placeholder="Code secret"
+              aria-label="Entrez le code secret"
+              required
+            />
+            <p class="unlock-error" id="unlock-error" role="alert" aria-live="polite"></p>
+
+            <button type="submit" class="wax-seal-btn" id="open-letter-btn" aria-label="Déverrouiller et ouvrir la lettre">
+              <span class="wax-seal">
+                <span class="wax-seal-ring"></span>
+                <span class="wax-seal-text">Ouvrir</span>
+                <span class="wax-seal-heart">🔒</span>
+              </span>
+              <span class="open-hint" id="open-hint">Entrez le code puis touchez le sceau</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="cover-ornament bottom-ornament" aria-hidden="true">✦</div>
+    </div>
+  </section>
+
+  <!-- Main Letter Experience (decrypted in memory only after valid passcode) -->
+  <main class="letter-page" id="letter-page" hidden></main>
+
+  <script src="letter-data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
