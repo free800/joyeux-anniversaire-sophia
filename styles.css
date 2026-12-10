@@ -987,6 +987,237 @@ body.candle-mode .signature-emblem {
   transform: translateY(0);
 }
 
+/* ==========================================================================
+   Extras: Celestial Star Map & Nos Chapitres Timeline
+   ========================================================================== */
+
+.extras-section {
+  max-width: 780px;
+  margin: 2.8rem auto 0;
+  padding: clamp(2rem, 5.5vw, 3.6rem) clamp(1.4rem, 5.5vw, 3.6rem);
+  background: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: 18px;
+  box-shadow: var(--shadow-paper);
+  position: relative;
+  transition: background-color 0.5s ease, border-color 0.5s ease;
+}
+
+.extras-section::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid var(--accent-gold-soft);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.extras-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+.extras-kicker {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+.extras-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.4vw, 2.45rem);
+  font-weight: 600;
+  color: var(--accent-burgundy);
+  line-height: 1.2;
+}
+
+.extras-subtitle {
+  margin: 0.55rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-style: italic;
+  color: var(--ink-muted);
+}
+
+/* Star Map Canvas Frame */
+.star-map-frame {
+  position: relative;
+  z-index: 2;
+  max-width: 440px;
+  margin: 0 auto 1.8rem;
+  padding: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(189, 144, 86, 0.22), rgba(114, 28, 48, 0.08));
+  border: 1px solid var(--accent-gold);
+  box-shadow:
+    0 20px 50px rgba(15, 10, 24, 0.26),
+    inset 0 0 24px rgba(189, 144, 86, 0.16);
+}
+
+#star-map-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+}
+
+.star-map-note {
+  position: relative;
+  z-index: 2;
+  max-width: 540px;
+  margin: 0 auto;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.5vw, 1.32rem);
+  font-style: italic;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+
+/* Nos Chapitres Timeline */
+.chapters-timeline {
+  position: relative;
+  z-index: 2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.chapters-timeline::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  left: 22px;
+  width: 1.5px;
+  background: linear-gradient(180deg, var(--accent-gold), var(--accent-gold-soft), transparent);
+}
+
+.chapter-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.chapter-node {
+  position: relative;
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  border: 1.5px solid var(--accent-gold);
+  background: var(--bg-paper);
+  color: var(--accent-gold);
+}
+
+.chapter-card.is-open .chapter-node {
+  background: linear-gradient(135deg, #7d1f35 0%, #581223 100%);
+  color: #f9e6c9;
+  box-shadow: 0 6px 18px rgba(114, 28, 48, 0.28);
+}
+
+.chapter-body {
+  flex: 1;
+  padding: 1.2rem 1.45rem;
+  border-radius: 14px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-quote);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.chapter-card.is-open .chapter-body {
+  border-color: var(--accent-gold);
+}
+
+.chapter-card.is-locked .chapter-body {
+  opacity: 0.88;
+  border-style: dashed;
+}
+
+.chapter-card.is-future .chapter-body {
+  opacity: 0.74;
+}
+
+.chapter-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.chapter-date {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.chapter-status {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+}
+
+.status-open {
+  background: rgba(114, 28, 48, 0.12);
+  color: var(--accent-burgundy);
+  border: 1px solid rgba(114, 28, 48, 0.22);
+}
+
+.status-locked {
+  background: rgba(189, 144, 86, 0.14);
+  color: var(--accent-gold);
+  border: 1px solid var(--accent-gold-soft);
+}
+
+.status-future {
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1px solid var(--border-hairline);
+}
+
+.chapter-name {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.28rem, 3vw, 1.5rem);
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.25;
+}
+
+.chapter-desc {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: var(--ink-secondary);
+}
+
 /* Footer */
 .letter-footer {
   max-width: 780px;
@@ -1052,13 +1283,30 @@ body.candle-mode .signature-emblem {
     padding-top: 4.5rem;
   }
 
-  .letter-container {
-    margin: 0 0.75rem;
+  .letter-container,
+  .extras-section {
+    margin-left: 0.75rem;
+    margin-right: 0.75rem;
     border-radius: 14px;
   }
 
-  .letter-container::before {
+  .letter-container::before,
+  .extras-section::before {
     inset: 8px;
+  }
+
+  .chapters-timeline::before {
+    left: 19px;
+  }
+
+  .chapter-node {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+
+  .chapter-body {
+    padding: 1rem 1.1rem;
   }
 
   .pull-quote {

@@ -198,8 +198,328 @@
   /* ------------------------------------------------------------------------
      3. Bind Letter Interactions After Decryption
      ------------------------------------------------------------------------ */
+  function initStarMap() {
+    const canvas = document.getElementById('star-map-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const size = canvas.width;
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = size * 0.44;
+
+    // Exact Local Sidereal Time for 13 Dec 2025, 01:11 UTC+1 (~6.5°N, 2.4°E)
+    const LST_HOURS = 5.76;
+    const LAT_RAD = (6.5 * Math.PI) / 180;
+    const DEG = Math.PI / 180;
+
+    function project(raHours, decDeg) {
+      const ha = ((LST_HOURS - raHours) * 15) * DEG;
+      const dec = decDeg * DEG;
+      const sinAlt = Math.sin(dec) * Math.sin(LAT_RAD) + Math.cos(dec) * Math.cos(LAT_RAD) * Math.cos(ha);
+      const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+      if (alt < 0.04) return null;
+
+      const cosAz = (Math.sin(dec) - Math.sin(alt) * Math.sin(LAT_RAD)) / (Math.cos(alt) * Math.cos(LAT_RAD) + 1e-9);
+      let az = Math.acos(Math.max(-1, Math.min(1, cosAz)));
+      if (Math.sin(ha) > 0) az = 2 * Math.PI - az;
+
+      // Stereographic projection from zenith (North up, East left as looking up at sky)
+      const r = radius * ((Math.PI / 2 - alt) / (Math.PI / 2));
+      const x = cx - r * Math.sin(az);
+      const y = cy - r * Math.cos(az);
+      return { x, y, alt };
+    }
+
+    // Real bright stars catalog: [id, raHours, decDeg, mag, label?]
+    const stars = {
+      // Orion
+      betelgeuse: [5.92, 7.4, 0.5, 'Bételgeuse'],
+      rigel: [5.24, -8.2, 0.12, 'Rigel'],
+      bellatrix: [5.42, 6.35, 1.64],
+      saiph: [5.80, -9.67, 2.06],
+      alnitak: [5.68, -1.94, 1.77],
+      alnilam: [5.60, -1.20, 1.69],
+      mintaka: [5.53, -0.30, 2.23],
+      meissa: [5.58, 9.93, 3.4],
+      // Canis Major
+      sirius: [6.75, -16.72, -1.46, 'Sirius'],
+      mirzam: [6.38, -17.96, 1.98],
+      wezen: [7.14, -26.39, 1.83],
+      adhara: [6.98, -28.97, 1.50],
+      aludra: [7.40, -29.30, 2.45],
+      // Canis Minor
+      procyon: [7.65, 5.22, 0.38, 'Procyon'],
+      gomeisa: [7.45, 8.29, 2.89],
+      // Taurus
+      aldebaran: [4.60, 16.51, 0.85, 'Aldébaran'],
+      elnath: [5.44, 28.61, 1.65],
+      zetaTau: [5.63, 21.14, 3.0],
+      ain: [4.48, 19.18, 3.53],
+      hyadum: [4.33, 15.63, 3.65],
+      pleiades: [3.79, 24.11, 2.87, 'Pléiades'],
+      // Gemini
+      pollux: [7.76, 28.03, 1.14, 'Pollux'],
+      castor: [7.58, 31.89, 1.58, 'Castor'],
+      alhena: [6.63, 16.40, 1.93],
+      tejat: [6.38, 22.51, 2.88],
+      mebsuta: [6.73, 25.13, 2.98],
+      wasat: [7.34, 21.98, 3.53],
+      // Auriga
+      capella: [5.28, 46.0, 0.08, 'Capella'],
+      menkalinan: [5.99, 44.95, 1.90],
+      mahasim: [5.99, 37.21, 2.62],
+      hassaleh: [4.95, 33.17, 2.69],
+      // Lepus
+      arneb: [5.55, -17.82, 2.58],
+      nihal: [5.47, -20.76, 2.84],
+    };
+
+    const constellations = [
+      {
+        name: 'ORION',
+        labelAt: [5.62, -4.8],
+        lines: [
+          ['meissa', 'betelgeuse'], ['meissa', 'bellatrix'],
+          ['betelgeuse', 'bellatrix'], ['betelgeuse', 'alnitak'],
+          ['bellatrix', 'mintaka'], ['mintaka', 'alnilam'], ['alnilam', 'alnitak'],
+          ['mintaka', 'rigel'], ['alnitak', 'saiph'], ['rigel', 'saiph'],
+        ],
+      },
+      {
+        name: 'GRAND CHIEN',
+        labelAt: [6.9, -22.5],
+        lines: [
+          ['mirzam', 'sirius'], ['sirius', 'wezen'], ['wezen', 'adhara'], ['wezen', 'aludra'],
+        ],
+      },
+      {
+        name: 'TAUREAU',
+        labelAt: [4.65, 22.8],
+        lines: [
+          ['pleiades', 'ain'], ['ain', 'hyadum'], ['hyadum', 'aldebaran'],
+          ['ain', 'elnath'], ['aldebaran', 'zetaTau'],
+        ],
+      },
+      {
+        name: 'GÉMEAUX',
+        labelAt: [7.15, 25.5],
+        lines: [
+          ['castor', 'pollux'], ['castor', 'mebsuta'], ['mebsuta', 'tejat'],
+          ['pollux', 'wasat'], ['wasat', 'alhena'],
+        ],
+      },
+      {
+        name: 'COCHER',
+        labelAt: [5.5, 40.5],
+        lines: [
+          ['capella', 'menkalinan'], ['menkalinan', 'mahasim'],
+          ['mahasim', 'elnath'], ['elnath', 'hassaleh'], ['hassaleh', 'capella'],
+        ],
+      },
+      {
+        name: 'PETIT CHIEN',
+        labelAt: [7.55, 6.8],
+        lines: [['procyon', 'gomeisa']],
+      },
+    ];
+
+    const projected = {};
+    Object.entries(stars).forEach(([id, [ra, dec, mag, label]]) => {
+      const p = project(ra, dec);
+      if (p) projected[id] = { ...p, mag, label };
+    });
+
+    // Deterministic background stars inside the celestial disc
+    let seed = 13122025;
+    function rand() {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    }
+
+    const bgStars = Array.from({ length: 210 }, () => {
+      const a = rand() * Math.PI * 2;
+      const d = Math.sqrt(rand()) * (radius - 6);
+      return {
+        x: cx + Math.cos(a) * d,
+        y: cy + Math.sin(a) * d,
+        r: rand() * 1.15 + 0.35,
+        baseAlpha: rand() * 0.55 + 0.18,
+        phase: rand() * Math.PI * 2,
+        speed: rand() * 0.02 + 0.008,
+      };
+    });
+
+    // Occasional Geminids shooting star (Dec 13 peak!)
+    let meteor = null;
+    let frame = 0;
+
+    function maybeSpawnMeteor() {
+      if (meteor || Math.random() > 0.005) return;
+      const startAngle = -0.7 + (Math.random() - 0.5) * 0.8;
+      const sx = cx + Math.cos(startAngle) * (radius * 0.65);
+      const sy = cy + Math.sin(startAngle) * (radius * 0.65);
+      meteor = {
+        x: sx,
+        y: sy,
+        vx: -(3.2 + Math.random() * 1.8),
+        vy: 1.8 + Math.random() * 1.4,
+        life: 0,
+        maxLife: 42,
+      };
+    }
+
+    function drawFrame() {
+      frame += 1;
+      ctx.clearRect(0, 0, size, size);
+
+      // Midnight celestial disc background
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 16, 0, Math.PI * 2);
+      const bgGrad = ctx.createRadialGradient(cx, cy * 0.88, 20, cx, cy, radius + 16);
+      bgGrad.addColorStop(0, '#1c1530');
+      bgGrad.addColorStop(0.55, '#120d20');
+      bgGrad.addColorStop(1, '#090611');
+      ctx.fillStyle = bgGrad;
+      ctx.fill();
+      ctx.clip();
+
+      // Subtle Milky Way diagonal glow (passes near Orion / Gemini / Auriga!)
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.42);
+      const mwGrad = ctx.createLinearGradient(-radius, 0, radius, 0);
+      mwGrad.addColorStop(0, 'rgba(222, 180, 124, 0)');
+      mwGrad.addColorStop(0.35, 'rgba(189, 144, 86, 0.045)');
+      mwGrad.addColorStop(0.5, 'rgba(240, 224, 200, 0.075)');
+      mwGrad.addColorStop(0.65, 'rgba(189, 144, 86, 0.045)');
+      mwGrad.addColorStop(1, 'rgba(222, 180, 124, 0)');
+      ctx.fillStyle = mwGrad;
+      ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+      ctx.restore();
+
+      // Concentric gold astronomical rings
+      ctx.strokeStyle = 'rgba(222, 180, 124, 0.14)';
+      ctx.lineWidth = 1;
+      [radius * 0.35, radius * 0.68, radius].forEach((r) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Background twinkling stars
+      for (const s of bgStars) {
+        const twinkle = prefersReducedMotion ? 1 : 0.72 + 0.28 * Math.sin(frame * s.speed + s.phase);
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(252, 244, 232, ${s.baseAlpha * twinkle})`;
+        ctx.fill();
+      }
+
+      // Constellation lines
+      ctx.strokeStyle = 'rgba(222, 180, 124, 0.38)';
+      ctx.lineWidth = 1.1;
+      for (const c of constellations) {
+        for (const [aId, bId] of c.lines) {
+          const a = projected[aId];
+          const b = projected[bId];
+          if (!a || !b) continue;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      // Constellation names
+      ctx.font = '600 10px "Cormorant Garamond", Georgia, serif';
+      ctx.fillStyle = 'rgba(222, 180, 124, 0.62)';
+      ctx.textAlign = 'center';
+      for (const c of constellations) {
+        const lp = project(c.labelAt[0], c.labelAt[1]);
+        if (lp) ctx.fillText(c.name, lp.x, lp.y);
+      }
+
+      // Bright catalog stars with soft golden/ivory halo
+      Object.values(projected).forEach((s) => {
+        const starR = Math.max(1.7, 3.6 - s.mag * 0.65);
+        const haloR = starR * 4.2;
+        const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, haloR);
+        g.addColorStop(0, 'rgba(255, 248, 235, 0.95)');
+        g.addColorStop(0.35, 'rgba(235, 200, 145, 0.45)');
+        g.addColorStop(1, 'rgba(235, 200, 145, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, starR, 0, Math.PI * 2);
+        ctx.fillStyle = '#fffaf2';
+        ctx.fill();
+
+        if (s.label) {
+          ctx.font = 'italic 11px "Cormorant Garamond", Georgia, serif';
+          ctx.fillStyle = 'rgba(250, 240, 224, 0.82)';
+          ctx.textAlign = 'left';
+          ctx.fillText(s.label, s.x + starR + 5, s.y + 3);
+        }
+      });
+
+      // Occasional Geminids shooting star
+      if (!prefersReducedMotion) {
+        maybeSpawnMeteor();
+        if (meteor) {
+          meteor.life += 1;
+          meteor.x += meteor.vx;
+          meteor.y += meteor.vy;
+          const progress = meteor.life / meteor.maxLife;
+          const alpha = Math.sin(progress * Math.PI) * 0.85;
+          const tailGrad = ctx.createLinearGradient(
+            meteor.x, meteor.y,
+            meteor.x - meteor.vx * 11, meteor.y - meteor.vy * 11
+          );
+          tailGrad.addColorStop(0, `rgba(255, 246, 224, ${alpha})`);
+          tailGrad.addColorStop(1, 'rgba(222, 180, 124, 0)');
+          ctx.strokeStyle = tailGrad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(meteor.x, meteor.y);
+          ctx.lineTo(meteor.x - meteor.vx * 11, meteor.y - meteor.vy * 11);
+          ctx.stroke();
+          if (meteor.life >= meteor.maxLife) meteor = null;
+        }
+      }
+
+      ctx.restore();
+
+      // Outer antique-gold compass ring & cardinal markers
+      ctx.strokeStyle = 'rgba(222, 180, 124, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 16, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.font = '600 12px "Cormorant Garamond", Georgia, serif';
+      ctx.fillStyle = '#deb47c';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('N', cx, cy - radius - 5);
+      ctx.fillText('S', cx, cy + radius + 5);
+      ctx.fillText('E', cx - radius - 5, cy);
+      ctx.fillText('O', cx + radius + 5, cy);
+
+      if (!prefersReducedMotion) {
+        requestAnimationFrame(drawFrame);
+      }
+    }
+
+    drawFrame();
+  }
+
   function initLetterInteractions() {
     initLoveCounter();
+    initStarMap();
 
     const backTopBtn = document.getElementById('back-top-btn');
     if (backTopBtn) {
